@@ -30,17 +30,17 @@ int main()
     float angle_x=0;float angle_y=0;float angle_z=5;
     AssetImporter::OBJVec3 *cv=(AssetImporter::OBJVec3*)std::malloc(asset.get()->nverts*sizeof(AssetImporter::OBJVec3));
 
-    struct Nozzle { float x, y, z; int count; }; //count particles per frame to emit
+    struct Nozzle { float x, y, z; int count; }; //count = max particles alive for this nozzle
     const Nozzle NOZZLES[] = {
-        {  0.0f,  0.00f, -3.05f, 20 },     // main z+0.05
-        { -1.0f, -0.12f, -3.25f, 10 },     // left pod z+0.05
-        {  1.0f, -0.12f, -3.2f, 10 },      // right pod z+0.05
+        {  0.0f,  0.00f, -3.05f, 300 },     // main z+0.05
+        { -1.0f, -0.12f, -3.25f, 150 },     // left pod z+0.05
+        {  1.0f, -0.12f, -3.2f, 150 },      // right pod z+0.05
     };
 
 
-    Effects main_pod(NOZZLES[0].count,NOZZLES[0].x,NOZZLES[0].y,NOZZLES[0].z,170);
-    Effects left_pod(NOZZLES[1].count,NOZZLES[1].x,NOZZLES[1].y,NOZZLES[1].z,170);
-    Effects right_pod(NOZZLES[2].count,NOZZLES[2].x,NOZZLES[2].y,NOZZLES[2].z,170);
+    Effects main_pod(NOZZLES[0].count,NOZZLES[0].x,NOZZLES[0].y,NOZZLES[0].z,160);   // 160 = start of fire ramp
+    Effects left_pod(NOZZLES[1].count,NOZZLES[1].x,NOZZLES[1].y,NOZZLES[1].z,160);
+    Effects right_pod(NOZZLES[2].count,NOZZLES[2].x,NOZZLES[2].y,NOZZLES[2].z,160);
 
     PALETTE  pal;
     BITMAP *tex = load_pcx("kestrel.pcx", pal);       // texture + itspalette
@@ -63,6 +63,7 @@ int main()
     BITMAP  *buffer = create_bitmap(SCREEN_W, SCREEN_H);   // back buffer
     ZBUFFER *zbuf   = create_zbuffer(buffer);
     set_zbuffer(zbuf);
+    main_pod.zbuffer = left_pod.zbuffer = right_pod.zbuffer = zbuf;   // hide flame behind the ship
     set_projection_viewport(0, 0, SCREEN_W, SCREEN_H);     // maps camera space to pixels
 
     long long m_ticks_init=uclock();
@@ -191,9 +192,9 @@ int main()
         polygon3d_f(buffer,POLYTYPE_PTEX | POLYTYPE_ZBUF, tex, n, pout);
      }
 
-     main_pod.draw(buffer,&final,4);
-     left_pod.draw(buffer,&final,4);
-     right_pod.draw(buffer,&final,4);
+     main_pod.draw(buffer,&final,6);
+     left_pod.draw(buffer,&final,6);
+     right_pod.draw(buffer,&final,6);
 
      textout_ex(buffer,
                 ::font,
